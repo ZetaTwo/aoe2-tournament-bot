@@ -30,13 +30,13 @@ Configuration is split across two TOML files that are merged at startup:
   `k8s/aoe2-tournament-bot/tournaments.toml` in the sibling
   `infrastructure` repo, mounted from a ConfigMap, so a routing change is a
   push there — no image rebuild. Default path `./tournaments.toml`,
-  overridable via `TOURNAMENTS_PATH`. See
+  overridable with `--tournaments` (or `TOURNAMENTS_PATH`). See
   [tournaments.example.toml](tournaments.example.toml) for the schema.
 - `config.toml` — Discord token, GCP bucket/sheet ID. Never committed;
   `ansible-vault`-encrypted in the sibling `infrastructure` repo's
   `ansible/roles/aoe2_tournament_bot/files/config.toml` and applied as a
   Kubernetes Secret in production. Default path `./config.toml`,
-  overridable via `CONFIG_PATH`. See [config.example.toml](config.example.toml)
+  overridable with `--config` (or `CONFIG_PATH`). See [config.example.toml](config.example.toml)
   for the schema.
 
 Logs are structured JSON on stdout; level is controlled by `RUST_LOG`
@@ -118,7 +118,7 @@ persistent Discord gateway connection (`replicas: 1`, never autoscaled).
   *not* a secret — it's a plain file in `infrastructure`'s
   `k8s/aoe2-tournament-bot/`, turned into a ConfigMap by kustomize and
   mounted at `/etc/aoe2-tournament-bot/config/tournaments.toml`
-  (`TOURNAMENTS_PATH`), so a routing change is a `git push` there.
+  (passed as `--tournaments`), so a routing change is a `git push` there.
 - **Infrastructure-as-code**: the Kubernetes manifests live in
   `infrastructure`'s `k8s/aoe2-tournament-bot/`; the Ansible role
   provisioning the namespace + secret is

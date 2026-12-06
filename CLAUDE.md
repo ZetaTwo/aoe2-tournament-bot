@@ -39,8 +39,9 @@ Single binary crate `aoe2-tournament-bot`. Modules:
   matches a tournament, builds a `ResultsEntry`, parses, looks up player
   display names, downloads attachments and uploads to GCS, appends the
   row. Failures are just `error!`-logged.
-- [src/main.rs](src/main.rs) — wires it up. `tokio::main`. Reads
-  `CONFIG_PATH` (default `./config.toml`) and `TOURNAMENTS_PATH` (default
+- [src/main.rs](src/main.rs) — wires it up. `tokio::main`. Takes the
+  two config paths as clap args `--config` (env `CONFIG_PATH`, default
+  `./config.toml`) and `--tournaments` (env `TOURNAMENTS_PATH`, default
   `./tournaments.toml`). Installs a `tracing-subscriber` registry once, at
   startup, emitting structured JSON to stdout (`fmt::layer().json()`).
   There is no Discord-based alerting in-process anymore — the infra
@@ -113,8 +114,8 @@ default and is recorded in this column regardless).
 ### Mount paths inside the container (important)
 
 - `/etc/aoe2-tournament-bot/config/tournaments.toml` — ConfigMap volume
-  mount (`aoe2-tournament-bot-tournaments`, kustomize-generated). Bot finds
-  it via `TOURNAMENTS_PATH`.
+  mount (`aoe2-tournament-bot-tournaments`, kustomize-generated). The
+  Deployment passes it as `--tournaments` in `args`.
 - `/etc/aoe2-tournament-bot/secrets/config.toml` and
   `/etc/aoe2-tournament-bot/secrets/service-account.json` — Kubernetes
   Secret volume mount (`aoe2-tournament-bot-secrets`). Bot finds the config

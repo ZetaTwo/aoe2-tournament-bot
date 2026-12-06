@@ -28,6 +28,7 @@ yup-oauth2 = { version = "12", default-features = false, features = ["hyper-rust
 # Direct dep so main() can pin the rustls CryptoProvider (ring) — graph
 # pulls both ring and aws-lc-rs, leaving the process default ambiguous.
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
+clap = { version = "4.6.10", features = ["derive", "env"] }
 
 [dev-dependencies]
 pretty_assertions = "1"

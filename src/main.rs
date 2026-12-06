@@ -1,6 +1,7 @@
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::{Context, Result};
+use clap::Parser;
 use serenity::{all::GatewayIntents, Client};
 use tracing::{info, warn};
 use tracing_subscriber::{fmt, prelude::*, registry, EnvFilter};
@@ -18,8 +19,21 @@ mod worker;
 
 use crate::{config::Config, gcs::GcsClient, handler::Handler, sheets::SheetsClient};
 
+#[derive(Parser)]
+#[command(version, about)]
+struct Args {
+    /// Secrets and per-environment settings ([bot], [gcp]).
+    #[arg(long, env = "CONFIG_PATH", default_value = "config.toml")]
+    config: PathBuf,
+    /// Tournament-to-channel routing ([[tournaments]]).
+    #[arg(long, env = "TOURNAMENTS_PATH", default_value = "tournaments.toml")]
+    tournaments: PathBuf,
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
+    let args = Args::parse();
+
     // rustls 0.23 has both `ring` and `aws-lc-rs` compiled in (pulled by
     // google-sheets4 and reqwest respectively), so it can't auto-select a
     // process-level CryptoProvider. Pin it before any TLS handshake.
@@ -33,18 +47,12 @@ async fn main() -> Result<()> {
         .with(fmt::layer().json().flatten_event(true))
         .init();
 
-    let config_path = std::env::var_os("CONFIG_PATH")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("config.toml"));
-    let tournaments_path = std::env::var_os("TOURNAMENTS_PATH")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("tournaments.toml"));
     info!(
         "Loading config from {} and tournaments from {}",
-        config_path.display(),
-        tournaments_path.display()
+        args.config.display(),
+        args.tournaments.display()
     );
-    let config = Arc::new(Config::load(&config_path, &tournaments_path)?);
+    let config = Arc::new(Config::load(&args.config, &args.tournaments)?);
 
     info!("Replays will be saved to bucket \"{}\"", config.gcp.bucket);
 

@@ -1,5 +1,5 @@
 # Template for the tournaments.toml file the bot reads at startup
-# (TOURNAMENTS_PATH, default ./tournaments.toml). The deployed one lives in
+# (--tournaments, default ./tournaments.toml). The deployed one lives in
 # the infrastructure repo (k8s/aoe2-tournament-bot/tournaments.toml) and is
 # mounted from a ConfigMap. For local development, copy that file (or this
 # one) to ./tournaments.toml.

@@ -36,7 +36,8 @@ COPY --from=builder /build/target/release/aoe2-tournament-bot /usr/local/bin/aoe
 WORKDIR /app
 # tournaments.toml and config.toml are provided at runtime — locally as bind
 # mounts, in production via a ConfigMap and a Secret volume mount.
-# TOURNAMENTS_PATH and CONFIG_PATH point at the mounted locations; for local
-# runs the defaults ./tournaments.toml and ./config.toml work.
+# --tournaments and --config (or TOURNAMENTS_PATH and CONFIG_PATH) point at the
+# mounted locations; for local runs the defaults ./tournaments.toml and
+# ./config.toml work.
 ENV RUST_LOG=info
 CMD ["/usr/local/bin/aoe2-tournament-bot"]
