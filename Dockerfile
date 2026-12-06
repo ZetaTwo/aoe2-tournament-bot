@@ -40,4 +40,6 @@ WORKDIR /app
 # mounted locations; for local runs the defaults ./tournaments.toml and
 # ./config.toml work.
 ENV RUST_LOG=info
-CMD ["/usr/local/bin/aoe2-tournament-bot"]
+# ENTRYPOINT, not CMD, so arguments (e.g. a Kubernetes `args:`) are passed
+# to the binary instead of replacing it.
+ENTRYPOINT ["/usr/local/bin/aoe2-tournament-bot"]
