@@ -204,6 +204,16 @@ channel_pattern = ".*"
     }
 
     #[test]
+    fn example_files_load() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+        Config::load(
+            &dir.join("config.example.toml"),
+            &dir.join("tournaments.example.toml"),
+        )
+        .unwrap();
+    }
+
+    #[test]
     fn rejects_invalid_regex() {
         let raw = raw_from_toml(
             r#"

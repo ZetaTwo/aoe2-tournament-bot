@@ -34,11 +34,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=builder /build/target/release/aoe2-tournament-bot /usr/local/bin/aoe2-tournament-bot
 
 WORKDIR /app
-# Tournament routing is checked into git and baked into the image.
-COPY tournaments.toml ./tournaments.toml
-# Secrets/per-env config (config.toml) is provided at runtime — locally as a
-# bind mount, in production via a Kubernetes Secret volume mount. CONFIG_PATH
-# points at the mounted location; for local runs the default ./config.toml
-# works.
+# tournaments.toml and config.toml are provided at runtime — locally as bind
+# mounts, in production via a ConfigMap and a Secret volume mount.
+# TOURNAMENTS_PATH and CONFIG_PATH point at the mounted locations; for local
+# runs the defaults ./tournaments.toml and ./config.toml work.
 ENV RUST_LOG=info
 CMD ["/usr/local/bin/aoe2-tournament-bot"]

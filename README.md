@@ -25,10 +25,13 @@ bot itself.
 
 Configuration is split across two TOML files that are merged at startup:
 
-- [tournaments.toml](tournaments.toml) — tournament-to-channel routing.
-  Checked into git and baked into the container image, so changes need a
-  push-to-`main` (which CI builds + deploys). Default path
-  `./tournaments.toml`, overridable via `TOURNAMENTS_PATH`.
+- `tournaments.toml` — tournament-to-channel routing. Not a secret, but
+  not in this repo either: the deployed file is
+  `k8s/aoe2-tournament-bot/tournaments.toml` in the sibling
+  `infrastructure` repo, mounted from a ConfigMap, so a routing change is a
+  push there — no image rebuild. Default path `./tournaments.toml`,
+  overridable via `TOURNAMENTS_PATH`. See
+  [tournaments.example.toml](tournaments.example.toml) for the schema.
 - `config.toml` — Discord token, GCP bucket/sheet ID. Never committed;
   `ansible-vault`-encrypted in the sibling `infrastructure` repo's
   `ansible/roles/aoe2_tournament_bot/files/config.toml` and applied as a
@@ -59,7 +62,9 @@ anything that no specific tournament claimed.
 
 Sheet tabs referenced by `name` are created on startup if they don't exist
 yet, so adding a new tournament just means adding a `[[tournaments]]` block
-to [tournaments.toml](tournaments.toml) and pushing to `main`.
+to `infrastructure`'s `k8s/aoe2-tournament-bot/tournaments.toml` and pushing
+there. The ConfigMap's name carries a content hash, so Flux restarts the bot
+with the new file.
 
 ## Sheet columns
 
@@ -81,8 +86,8 @@ cargo clippy --all-targets -- -D warnings
 cargo build --release
 
 cp config.example.toml config.toml   # then edit (token, sheet ID, etc.)
-# tournaments.toml is already in the repo — edit it directly if you want
-# to test routing changes locally.
+# Copy infrastructure's k8s/aoe2-tournament-bot/tournaments.toml (or
+# tournaments.example.toml) to ./tournaments.toml (gitignored).
 GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json \
     cargo run --release
 ```
@@ -107,11 +112,13 @@ persistent Discord gateway connection (`replicas: 1`, never autoscaled).
 - **Config / secrets**: `config.toml` is `ansible-vault`-encrypted at
   `infrastructure`'s `ansible/roles/aoe2_tournament_bot/files/config.toml`
   and applied as a Kubernetes `Secret`, mounted at
-  `/etc/aoe2-tournament-bot/config.toml` (the bot finds it via
+  `/etc/aoe2-tournament-bot/secrets/config.toml` (the bot finds it via
   `CONFIG_PATH`). Rotating the Discord token means updating that file and
   running `make ansible-apply` in `infrastructure`. `tournaments.toml` is
-  *not* a secret — it's baked into the image, so a routing change is still
-  just a `git push` to `main`.
+  *not* a secret — it's a plain file in `infrastructure`'s
+  `k8s/aoe2-tournament-bot/`, turned into a ConfigMap by kustomize and
+  mounted at `/etc/aoe2-tournament-bot/config/tournaments.toml`
+  (`TOURNAMENTS_PATH`), so a routing change is a `git push` there.
 - **Infrastructure-as-code**: the Kubernetes manifests live in
   `infrastructure`'s `k8s/aoe2-tournament-bot/`; the Ansible role
   provisioning the namespace + secret is

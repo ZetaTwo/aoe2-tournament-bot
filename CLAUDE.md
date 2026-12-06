@@ -53,10 +53,13 @@ Single binary crate `aoe2-tournament-bot`. Modules:
 
 Two files, merged via figment at startup. **Don't conflate them.**
 
-- **`tournaments.toml`** — checked into git, **baked into the Docker
-  image**. Holds the `[[tournaments]]` list. Editing it requires a
-  push to `main` so CI builds a new image. See [tournaments.toml](tournaments.toml)
-  for the live routing.
+- **`tournaments.toml`** — **not in this repo**. Holds the
+  `[[tournaments]]` list. The live routing is
+  `k8s/aoe2-tournament-bot/tournaments.toml` in the `infrastructure` repo,
+  turned into a ConfigMap by kustomize's `configMapGenerator` and mounted
+  into the pod. Editing it needs no image rebuild. Locally it's a
+  gitignored `./tournaments.toml`; the schema is in
+  [tournaments.example.toml](tournaments.example.toml).
 - **`config.toml`** — gitignored. Holds `[bot]` (Discord token) and
   `[gcp]` (bucket, sheet ID). In production this is
   `ansible-vault`-encrypted in the `infrastructure` repo and applied as a
@@ -64,7 +67,8 @@ Two files, merged via figment at startup. **Don't conflate them.**
 
 Rotating a Discord token = update `config.toml` in the `infrastructure`
 repo's vault, `make ansible-apply` there. Adding a tournament = edit
-`tournaments.toml`, commit, push.
+`infrastructure`'s `k8s/aoe2-tournament-bot/tournaments.toml`, commit, push
+there (the ConfigMap name carries a content hash, so Flux rolls the pod).
 
 ## Sheet columns
 
@@ -108,13 +112,15 @@ default and is recorded in this column regardless).
 
 ### Mount paths inside the container (important)
 
-- `/app/tournaments.toml` — baked in by the Dockerfile.
-- `/etc/aoe2-tournament-bot/config.toml` and
-  `/etc/aoe2-tournament-bot/service-account.json` — Kubernetes Secret
-  volume mount (`aoe2-tournament-bot-secrets`). Bot finds the config via
-  `CONFIG_PATH=/etc/aoe2-tournament-bot/config.toml`.
-- The mount path is **deliberately not `/app/`** — a directory-level
-  volume mount would shadow the baked-in `tournaments.toml`.
+- `/etc/aoe2-tournament-bot/config/tournaments.toml` — ConfigMap volume
+  mount (`aoe2-tournament-bot-tournaments`, kustomize-generated). Bot finds
+  it via `TOURNAMENTS_PATH`.
+- `/etc/aoe2-tournament-bot/secrets/config.toml` and
+  `/etc/aoe2-tournament-bot/secrets/service-account.json` — Kubernetes
+  Secret volume mount (`aoe2-tournament-bot-secrets`). Bot finds the config
+  via `CONFIG_PATH`.
+- Same layout as aoe2-groups: one directory per volume, since a
+  directory-level mount replaces whatever is at its path.
 
 ### Secret bootstrapping
 
@@ -136,9 +142,10 @@ guaranteed to run first.
 
 ## Common gotchas
 
-- Tournament-config changes need an **image rebuild** to take effect;
-  only `config.toml` changes can be rolled without one (update the vault
-  file in `infrastructure`, `make ansible-apply`).
+- Neither config file needs an image rebuild. A `tournaments.toml` change
+  rolls the pod by itself (hashed ConfigMap name); a `config.toml` change
+  (vault file in `infrastructure`, `make ansible-apply`) only updates the
+  Secret, so the pod needs a restart to pick it up.
 - `tournaments.toml` entries' `name` is the Sheet tab name (created on
   startup if missing); `id` is the explicit, separately-set GCS prefix
   (`id = "sf-2026"` → GCS prefix `sf-2026/`).
