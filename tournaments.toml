@@ -14,10 +14,16 @@
 # while old ones stay under the old one, so treat it as stable once set.
 
 [[tournaments]]
-name = "T90 Community Cup: 3rd edition"
-id = "tcc3"
+name = "T90 Royal Community Cup"
+id = "rtcc"
 guild_id = 1204891027094241380
 channel_pattern = "^.*-results$"
+
+# [[tournaments]]
+# name = "T90 Community Cup: 3rd edition"
+# id = "tcc3"
+# guild_id = 1204891027094241380
+# channel_pattern = "^.*-results$"
 
 [[tournaments]]
 name = "Spec 2: Continental"
