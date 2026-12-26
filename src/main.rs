@@ -40,7 +40,10 @@ async fn main() -> Result<()> {
     // rustls 0.23 has both `ring` and `aws-lc-rs` compiled in (pulled by
     // google-sheets4 and reqwest respectively), so it can't auto-select a
     // process-level CryptoProvider. Pin it before any TLS handshake.
-    rustls::crypto::ring::default_provider()
+    // Deprecated only for lacking post-quantum key exchange.
+    #[expect(deprecated)]
+    let provider = rustls::crypto::ring::default_provider();
+    provider
         .install_default()
         .expect("install rustls ring CryptoProvider");
 

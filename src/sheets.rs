@@ -38,8 +38,11 @@ impl SheetsClient {
                 .context("building service-account authenticator")?,
         };
 
+        let provider = rustls::crypto::CryptoProvider::get_default()
+            .context("no process-level CryptoProvider installed")?
+            .clone();
         let connector = hyper_rustls::HttpsConnectorBuilder::new()
-            .with_native_roots()
+            .with_provider_and_native_roots(provider)
             .context("loading native TLS roots")?
             .https_or_http()
             .enable_http1()
