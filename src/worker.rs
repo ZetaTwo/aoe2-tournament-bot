@@ -18,10 +18,12 @@ use backon::Retryable;
 use chrono::{SecondsFormat, Utc};
 use serenity::all::{Attachment, Http, MessageId, UserId};
 use tokio::sync::mpsc;
+use tokio_util::sync::CancellationToken;
 use tracing::{debug, error, info, warn};
 
 use crate::{
     entry::ResultsEntry, gcs::GcsClient, parse::parse_message_content, retry, sheets::SheetsClient,
+    shutdown,
 };
 
 /// Which gateway event delivered the message. On [`MessageEvent::Updated`],
@@ -54,8 +56,9 @@ pub async fn run(
     mut jobs: mpsc::UnboundedReceiver<Job>,
     sheets: Arc<SheetsClient>,
     gcs: Arc<GcsClient>,
+    disconnected: CancellationToken,
 ) {
-    while let Some(job) = jobs.recv().await {
+    while let Some(job) = shutdown::next_job(&mut jobs, &disconnected).await {
         run_job(&sheets, &gcs, job).await;
     }
     info!("job queue closed; background worker exiting");

@@ -39,6 +39,9 @@ Single binary crate `aoe2-tournament-bot`. Modules:
   matches a tournament, builds a `ResultsEntry`, parses, looks up player
   display names, downloads attachments and uploads to GCS, appends the
   row. Failures are just `error!`-logged.
+- [src/shutdown.rs](src/shutdown.rs) — SIGTERM handling: disconnect from
+  Discord, then let the worker finish its queue, within the pod's 30s
+  termination grace period.
 - [src/main.rs](src/main.rs) — wires it up. `tokio::main`. Takes the
   two config paths as clap args `--config` (env `CONFIG_PATH`, default
   `./config.toml`) and `--tournaments` (env `TOURNAMENTS_PATH`, default

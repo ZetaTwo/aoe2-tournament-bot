@@ -3,6 +3,8 @@ use std::{path::PathBuf, sync::Arc};
 use anyhow::{Context, Result};
 use clap::Parser;
 use serenity::{all::GatewayIntents, Client};
+use tokio::signal::unix::{signal, SignalKind};
+use tokio_util::sync::CancellationToken;
 use tracing::{info, warn};
 use tracing_subscriber::{fmt, prelude::*, registry, EnvFilter};
 
@@ -14,6 +16,7 @@ mod handler;
 mod parse;
 mod retry;
 mod sheets;
+mod shutdown;
 mod tournament;
 mod worker;
 
@@ -46,6 +49,9 @@ async fn main() -> Result<()> {
         .with(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
         .with(fmt::layer().json().flatten_event(true))
         .init();
+
+    // Before the slow startup steps, so a SIGTERM during them isn't lost.
+    let mut sigterm = signal(SignalKind::terminate()).context("installing SIGTERM handler")?;
 
     info!(
         "Loading config from {} and tournaments from {}",
@@ -82,7 +88,8 @@ async fn main() -> Result<()> {
     );
 
     let (job_tx, job_rx) = tokio::sync::mpsc::unbounded_channel();
-    tokio::spawn(worker::run(job_rx, sheets, gcs));
+    let disconnected = CancellationToken::new();
+    let worker = tokio::spawn(worker::run(job_rx, sheets, gcs, disconnected.clone()));
 
     let token = config.bot.discord_token.clone();
     let intents = GatewayIntents::GUILD_MESSAGES | GatewayIntents::MESSAGE_CONTENT;
@@ -96,9 +103,13 @@ async fn main() -> Result<()> {
         .context("building Discord client")?;
 
     info!("Connecting to Discord...");
-    if let Err(e) = client.start().await {
+    let result = shutdown::run_client(&mut client, &mut sigterm).await;
+    // The handler holds the job queue's sender.
+    drop(client);
+    shutdown::drain_worker(worker, &disconnected).await;
+    if let Err(e) = result {
         warn!("Discord client exited with error: {e:#}");
-        return Err(e.into());
+        return Err(e);
     }
     info!("Shutting down...");
     Ok(())
