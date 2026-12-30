@@ -1,5 +1,7 @@
 # aoe2-tournament-bot
 
+[![CI](https://github.com/ZetaTwo/aoe2-tournament-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/ZetaTwo/aoe2-tournament-bot/actions/workflows/ci.yml)
+
 A Discord bot that captures AoE2 tournament match-result messages into a
 Google Sheet and uploads replay attachments to a GCS bucket. Written in Rust
 using [serenity](https://github.com/serenity-rs/serenity).
@@ -100,7 +102,8 @@ CD watches that repo's `k8s/` tree and reconciles it). No Service or
 Ingress — it's not a web app, just a background worker holding a
 persistent Discord gateway connection (`replicas: 1`, never autoscaled).
 
-- **Code path**: push to `main` → `cargo test` → `build-and-push` pushes
+- **Code path**: push to `main` → `ci.yml` tests and builds the release
+  binary → `deploy.yml` packages it and pushes
   `ghcr.io/zetatwo/aoe2-tournament-bot:<sha>`. Pushing a `vX.Y.Z` tag retags
   that image as `:vX.Y.Z` and triggers `infrastructure`'s `deploy`
   workflow, which pins `k8s/aoe2-tournament-bot/deployment.yaml` to the

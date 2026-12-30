@@ -1,6 +1,5 @@
 target/
 config.toml
 .env
-aoe2-tournament-bot.hash
 service-account.json
 /tournaments.toml

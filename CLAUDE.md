@@ -97,9 +97,9 @@ default and is recorded in this column regardless).
   k3s has no equivalent to Cloud Run's keyless attached-SA auth.
 - **Scaling**: `replicas: 1`, no HPA. Discord gateway is a single
   persistent WebSocket; autoscaling would fight that.
-- **Image source**: GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml))
-  builds + pushes `ghcr.io/zetatwo/aoe2-tournament-bot:<sha>` on push to
-  `main`. Pushing a `vX.Y.Z` tag retags it as `:vX.Y.Z` and triggers
+- **Image source**: on push to `main`, [ci.yml](.github/workflows/ci.yml) builds
+  the release binary and [deploy.yml](.github/workflows/deploy.yml) packages
+  and pushes it as `ghcr.io/zetatwo/aoe2-tournament-bot:<sha>`. Pushing a `vX.Y.Z` tag retags it as `:vX.Y.Z` and triggers
   `infrastructure`'s `deploy` workflow, which pins
   `k8s/aoe2-tournament-bot/deployment.yaml` to the newest release tag and
   commits. Flux CD (running in the cluster) reconciles that commit — no
@@ -139,6 +139,8 @@ guaranteed to run first.
 
 ## CI conventions
 
+- `ci.yml` is read-only and uses no deploy credentials; only `deploy.yml`
+  and `release.yml` may write.
 - `test` job (`cargo test`) **blocks** the `deploy` job.
 - `lint` job (`cargo fmt --check` + `cargo clippy -- -D warnings`) runs
   in parallel and **does NOT block** deploy. Intentional: fmt/clippy
