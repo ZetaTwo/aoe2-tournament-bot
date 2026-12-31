@@ -30,7 +30,7 @@ jobs:
             echo "exists=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         if: steps.image.outputs.exists != 'true'
         with:
           name: binary
