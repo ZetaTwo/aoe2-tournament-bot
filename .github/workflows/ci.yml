@@ -58,6 +58,18 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Known vulnerabilities in the dependencies. Not needed by `deploy`: a new advisory mustn't hold up an
+  # unrelated fix.
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      # Exceptions: .cargo/audit.toml.
+      - run: cargo audit
+
   deploy:
     if: github.event_name == 'push'
     needs: [test, build]

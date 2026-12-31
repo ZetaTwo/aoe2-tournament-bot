@@ -1,0 +1,14 @@
+# cargo-audit, run by CI's `audit` job. Drop an entry once `cargo audit` passes without it.
+
+[advisories]
+ignore = [
+    # rustls 0.22 and its rustls-webpki, only through serenity 0.12's gateway connection to Discord;
+    # serenity has no newer release. The rest of the bot uses a fixed rustls.
+    "RUSTSEC-2026-0049",
+    "RUSTSEC-2026-0098",
+    "RUSTSEC-2026-0099",
+    "RUSTSEC-2026-0104",
+    "RUSTSEC-2026-0346",
+    "RUSTSEC-2026-0349",
+    "RUSTSEC-2026-0382",
+]
