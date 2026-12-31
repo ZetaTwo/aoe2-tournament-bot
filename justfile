@@ -20,7 +20,7 @@ image tag="aoe2-tournament-bot:local":
 
 # Run the local image with ./config.toml, ./tournaments.toml and ./service-account.json. Connects to Discord.
 run-image tag="aoe2-tournament-bot:local":
-    docker run --rm -it \
+    docker run --rm -it --user 0 \
         -v "$PWD/config.toml:/app/config.toml:ro" \
         -v "$PWD/tournaments.toml:/app/tournaments.toml:ro" \
         -v "$PWD/service-account.json:/app/service-account.json:ro" \

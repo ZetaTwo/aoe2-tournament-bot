@@ -1,11 +1,8 @@
 # The runtime image only: the binary is built outside it (by CI, or `just image` locally). The build
 # context is a directory holding `aoe2-tournament-bot`, built on a glibc no newer than this image's
-# (Debian trixie: 2.41).
-FROM docker.io/library/debian:trixie-slim
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+# (Debian 13: 2.41).
+# Debian 13 with only glibc, libgcc and CA certificates: no shell. Runs as a non-root user.
+FROM gcr.io/distroless/cc-debian13:nonroot
 
 # --chmod: a binary passed through a CI artifact loses its execute bit.
 COPY --chmod=755 aoe2-tournament-bot /usr/local/bin/aoe2-tournament-bot
