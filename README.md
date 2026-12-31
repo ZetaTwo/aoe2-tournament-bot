@@ -125,9 +125,7 @@ persistent Discord gateway connection (`replicas: 1`, never autoscaled).
 - **Infrastructure-as-code**: the Kubernetes manifests live in
   `infrastructure`'s `k8s/aoe2-tournament-bot/`; the Ansible role
   provisioning the namespace + secret is
-  `ansible/roles/aoe2_tournament_bot/`. This repo's own
-  [terraform/](terraform/) only keeps a reference to the runtime service
-  account and the GCS replay bucket — see [terraform/README.md](terraform/README.md).
+  `ansible/roles/aoe2_tournament_bot/`.
 
 ### Bot runtime service account
 
@@ -135,7 +133,13 @@ persistent Discord gateway connection (`replicas: 1`, never autoscaled).
 authenticates to the Sheets and GCS APIs with a downloaded key from this
 SA (`GOOGLE_APPLICATION_CREDENTIALS`), mounted the same way as
 `config.toml`. Its Sheets API and `aoe2-tournament-replays` GCS bucket
-permissions are unchanged.
+permissions are set up by hand in Google Cloud. Don't delete the account.
+
+- **New tournament sheet**: share it with this address as Viewer.
+- **Rotate the key**: create one with `gcloud iam service-accounts keys create`,
+  vault-encrypt it into `infrastructure`'s
+  `ansible/roles/aoe2_tournament_bot/files/service-account.json`, run
+  `just ansible-apply` there, and delete the old key once the new one works.
 
 ### Useful links
 

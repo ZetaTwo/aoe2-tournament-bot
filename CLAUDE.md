@@ -108,9 +108,7 @@ default and is recorded in this column regardless).
   `GITHUB_TOKEN`. The deploy trigger uses a GitHub App
   (`DEPLOY_APP_CLIENT_ID` / `DEPLOY_APP_PRIVATE_KEY` secrets) installed on
   `infrastructure` with Actions: write only — it can't push there.
-- **Infra-as-code**: this repo's [terraform/](terraform/) now only
-  references the runtime SA and the replay bucket (`data` blocks, nothing
-  managed). The actual Kubernetes manifests and secret-provisioning
+- **Infra-as-code**: the Kubernetes manifests and secret-provisioning
   Ansible role live in the `infrastructure` repo:
   `k8s/aoe2-tournament-bot/` and `ansible/roles/aoe2_tournament_bot/`.
 

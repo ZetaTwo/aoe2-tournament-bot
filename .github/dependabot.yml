@@ -31,13 +31,3 @@ updates:
     groups:
       minor-patch:
         update-types: [minor, patch]
-  - package-ecosystem: terraform
-    directories:
-      - "/terraform"
-    schedule:
-      interval: monthly
-    cooldown:
-      default-days: 7
-    groups:
-      minor-patch:
-        update-types: [minor, patch]
