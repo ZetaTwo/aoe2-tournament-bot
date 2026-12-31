@@ -117,7 +117,7 @@ persistent Discord gateway connection (`replicas: 1`, never autoscaled).
   and applied as a Kubernetes `Secret`, mounted at
   `/etc/aoe2-tournament-bot/secrets/config.toml` (the bot finds it via
   `CONFIG_PATH`). Rotating the Discord token means updating that file and
-  running `make ansible-apply` in `infrastructure`. `tournaments.toml` is
+  running `just ansible-apply` in `infrastructure`. `tournaments.toml` is
   *not* a secret — it's a plain file in `infrastructure`'s
   `k8s/aoe2-tournament-bot/`, turned into a ConfigMap by kustomize and
   mounted at `/etc/aoe2-tournament-bot/config/tournaments.toml`
@@ -139,7 +139,8 @@ permissions are set up by hand in Google Cloud. Don't delete the account.
 - **Rotate the key**: create one with `gcloud iam service-accounts keys create`,
   vault-encrypt it into `infrastructure`'s
   `ansible/roles/aoe2_tournament_bot/files/service-account.json`, run
-  `just ansible-apply` there, and delete the old key once the new one works.
+  `just ansible-apply` there, restart the bot (`kubectl rollout restart`), and
+  delete the old key once the new one works.
 
 ### Useful links
 

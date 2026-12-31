@@ -70,7 +70,7 @@ Two files, merged via figment at startup. **Don't conflate them.**
   Kubernetes Secret. See [config.example.toml](config.example.toml).
 
 Rotating a Discord token = update `config.toml` in the `infrastructure`
-repo's vault, `make ansible-apply` there. Adding a tournament = edit
+repo's vault, `just ansible-apply` there. Adding a tournament = edit
 `infrastructure`'s `k8s/aoe2-tournament-bot/tournaments.toml`, commit, push
 there (the ConfigMap name carries a content hash, so Flux rolls the pod).
 
@@ -148,7 +148,7 @@ guaranteed to run first.
 
 - Neither config file needs an image rebuild. A `tournaments.toml` change
   rolls the pod by itself (hashed ConfigMap name); a `config.toml` change
-  (vault file in `infrastructure`, `make ansible-apply`) only updates the
+  (vault file in `infrastructure`, `just ansible-apply`) only updates the
   Secret, so the pod needs a restart to pick it up.
 - `tournaments.toml` entries' `name` is the Sheet tab name (created on
   startup if missing); `id` is the explicit, separately-set GCS prefix
